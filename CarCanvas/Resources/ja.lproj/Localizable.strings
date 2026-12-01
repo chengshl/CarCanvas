@@ -36,7 +36,7 @@
 "BROWSER_REPLACE" = "置き換え";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ を置き換えました。";
 "BROWSER_REPLACE_DONE_TITLE" = "置き換えました";
-"BROWSER_RETRY" = "再試行";
+"BROWSER_RETRY" = "スキャン／再試行";
 "BROWSER_SEARCH" = "アプリ名または bundle ID";
 "BROWSER_SEARCHING" = "検索中…";
 "BROWSER_SEARCH_APPS_EMPTY" = "別のアプリ名、または com.apple.CarPlayWallpaper のような bundle ID を試してください。";
@@ -56,11 +56,11 @@
 "COMMON_OK" = "OK";
 "COMMON_PLEASE_WAIT" = "しばらくお待ちください…";
 "GUIDE_DONE" = "了解";
-"GUIDE_FOOTER" = "再読み込みで他のアプリが閉じる場合があります。先に作業を保存し、CarPlayで結果を確認してください。";
+"GUIDE_FOOTER" = "このフォークは画面の再読み込みを強制しません。再起動前に作業を保存し、CarPlay で結果を確認してください。";
 "GUIDE_HEADER" = "CarPlay / 設定";
 "GUIDE_STEP1_BODY" = "CarPlay の設定 → 壁紙で模様付き壁紙を選ぶとキャッシュが生成されます。キャッシュは最大 6 枚までです。";
 "GUIDE_STEP1_TITLE" = "1. キャッシュを準備";
-"GUIDE_STEP2_BODY" = "CarCanvas の CarPlay タブで「再試行」をタップします。";
+"GUIDE_STEP2_BODY" = "CarPlay タブで「スキャン／再試行」をタップします。対象の識別情報を確認できない場合、アクセスを要求しません。";
 "GUIDE_STEP2_TITLE" = "2. CarCanvas で再試行";
 "GUIDE_STEP3_BODY" = "対象ファイルのプレビューから写真を選びます。ファイルごとに変更し、アプリ内に一時保存します。";
 "GUIDE_STEP3_TITLE" = "3. 写真を選択";
@@ -131,7 +131,7 @@
 "HISTORY_BACKUP_FAILED" = "元の壁紙を保存または検証できませんでした: %@。これらのキャッシュへの適用は拒否されます。セッションログを確認してください。";
 "HISTORY_BACKUP_ROLLBACK_FAILED" = "%@ ロールバックにも失敗しました。セッションログを確認してください。";
 "GUIDE_STEP5_TITLE" = "5. CarPlay に再接続";
-"GUIDE_STEP5_BODY" = "画面の再読み込み後、CarPlay に再接続して壁紙を確認します。";
+"GUIDE_STEP5_BODY" = "停車中に CarPlay に再接続してください。壁紙が更新されない場合は iPhone を手動で再起動して再接続してください。";
 "BROWSER_BACKUPS" = "バックアップ";
 "BROWSER_PREVIEW_FAILED" = "プレビューできません";
 "SETTINGS_CACHE_CLEAR_FOOTER" = "壁紙キャッシュを削除して、標準壁紙の復元を強制します。";

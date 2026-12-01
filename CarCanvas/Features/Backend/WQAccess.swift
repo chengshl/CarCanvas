@@ -3,9 +3,9 @@ import Darwin
 
 /// Narrow Objective-C bridge to the GPL-3.0 `worse_query` primitive.
 ///
-/// Final cache access requires a verified CarPlay container. Discovery may
-/// briefly grant a trusted Application UUID candidate, but exposes only its
-/// identifier and releases the handle before returning. All extension scopes
+/// Final cache access requires a verified CarPlay container. Discovery must
+/// have an exact mapped target identity before requesting a grant.
+/// All extension scopes
 /// are synchronous and serialized because worse_query swaps the App Group's
 /// Caches directory. No lock is held across an await.
 final class WQAccess {
@@ -27,7 +27,6 @@ final class WQAccess {
         Thread.current.threadDictionary[extensionScopeKey] != nil
     }
     private var preferredAltFlags: Bool?
-    private var retainedHandle: Int64 = -1
 
     private struct ContainerIdentity: Equatable {
         let device: dev_t
@@ -70,6 +69,9 @@ final class WQAccess {
         var result = IdentifierProbe()
         do {
             try preflight()
+            guard mappedIdentifier == WQWhitelist.carPlayWallpaperBundleID else {
+                throw CCError.outsideWhitelist(path)
+            }
             guard let candidate = WQWhitelist.canonicalContainerPath(path) else {
                 throw CCError.outsideWhitelist(path)
             }
@@ -136,16 +138,6 @@ final class WQAccess {
             throw CCError.outsideWhitelist(path)
         }
         return ContainerIdentity(device: info.st_dev, inode: info.st_ino)
-    }
-
-    /// Keeps a ContainerManager extension alive for the process lifetime.
-    func retainContainerHandle(_ handle: Int64) {
-        accessLock.lock(); defer { accessLock.unlock() }
-        guard handle >= 0, retainedHandle < 0 else {
-            if handle >= 0 { worse_query_release(handle) }
-            return
-        }
-        retainedHandle = handle
     }
 
     /// Tries both flag sets. A nonnegative handle is not success until open

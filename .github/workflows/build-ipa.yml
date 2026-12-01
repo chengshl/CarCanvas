@@ -2,7 +2,7 @@ name: Build unsigned IPA
 
 on:
   push:
-    branches: [main]
+    branches: [main, security/harden-carcanvas-20261201]
     tags: ['v*']
     # Note: GitHub Actions ignores paths-ignore for tag pushes, so v* tags
     # always build and release even when the tagged commit only updated docs.
@@ -32,9 +32,13 @@ permissions:
 jobs:
   verify:
     name: Verify repository (fast, Linux)
+    # This same-repository security branch builds on push, using its exact SHA.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || github.head_ref != 'security/harden-carcanvas-20261201'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Run repository checks
         run: python3 scripts/verify-repository.py
 
@@ -44,7 +48,9 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Print toolchain
         run: |
@@ -53,7 +59,9 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
 
       - name: Install xcodegen
-        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
@@ -65,7 +73,7 @@ jobs:
         run: bash scripts/build-unsigned-ipa.sh
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: CarCanvas-unsigned-ipa
           path: |
@@ -82,8 +90,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: CarCanvas-unsigned-ipa
           path: artifacts
@@ -101,14 +111,3 @@ jobs:
             artifacts/build-report.txt \
             --title "CarCanvas ${GITHUB_REF_NAME}" \
             --notes-file artifacts/release-notes.md
-
-      - name: Notify sideload source
-        # Best effort: a missing or expired token must never fail a release
-        # that has already been published.
-        if: success()
-        continue-on-error: true
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.SIDELOAD_TOKEN }}
-          repository: LinkPass888/Sideload
-          event-type: upstream-release

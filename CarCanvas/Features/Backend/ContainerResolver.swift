@@ -2,8 +2,8 @@ import Foundation
 import Darwin
 
 /// Finds the CarPlayWallpaper data container using query-object identifiers,
-/// LaunchServices mappings, then scoped identity probes of trusted candidate
-/// paths. The bounded inode walk is a fallback, not proof of target absence.
+/// LaunchServices mappings. Unknown identities fail closed; no inode walk
+/// or speculative grants to unrelated application containers are permitted.
 /// Automatic callers share one session result, including failure; only an
 /// explicit refresh starts another discovery flight.
 final class ContainerResolver {
@@ -146,7 +146,9 @@ final class ContainerResolver {
         for entry in enumerated {
             if let path = entry["path"] {
                 if entry["identifierConflict"] == "true" {
-                    conflicts.insert(WQWhitelist.canonicalContainerPath(path) ?? path)
+                    let key = WQWhitelist.canonicalContainerPath(path) ?? path
+                    conflicts.insert(key)
+                    mappedIDs[key] = nil
                 }
                 addCandidate(path, identifier: entry["identifier"])
             }
@@ -161,35 +163,13 @@ final class ContainerResolver {
 
         lookup.mappedIDs = mappedIDs
 
-        // Exact target mappings go first, before any unknown candidate grant.
-        for path in candidates where mappedIDs[path] == WQWhitelist.carPlayWallpaperBundleID {
+        // Never request access to an unknown or conflicting identity.
+        for path in candidates where mappedIDs[path] == WQWhitelist.carPlayWallpaperBundleID && !conflicts.contains(path) {
             if let found = identifyCandidate(path, mappedIdentifier: mappedIDs[path]) {
                 containerPath = found
                 route = "container identity mapping"
                 break
             }
-        }
-        if containerPath == nil {
-            for path in candidates where mappedIDs[path] == nil {
-                guard ProcessInfo.processInfo.systemUptime < lookup.deadline else {
-                    lookup.timedOut = true
-                    break
-                }
-                if let found = identifyCandidate(path) {
-                    containerPath = found
-                    route = "enumerated candidate probe"
-                    break
-                }
-            }
-        }
-
-        // A partial nonempty enumeration does not prove the target is absent.
-        if containerPath == nil, ProcessInfo.processInfo.systemUptime < lookup.deadline {
-            route = "inode scan"
-            containerPath = scanForContainer()
-        }
-        if containerPath == nil && ProcessInfo.processInfo.systemUptime >= lookup.deadline {
-            lookup.timedOut = true
         }
         guard let container = containerPath else {
             CCLog.error("container lookup failed (route: \(route))")
@@ -245,7 +225,7 @@ final class ContainerResolver {
             return nil
         }
         guard lookup.seen.insert(candidate).inserted else { return nil }
-        if let mappedIdentifier, mappedIdentifier != WQWhitelist.carPlayWallpaperBundleID {
+        guard mappedIdentifier == WQWhitelist.carPlayWallpaperBundleID else {
             lookup.knownNonTargets += 1
             return nil
         }
@@ -264,40 +244,6 @@ final class ContainerResolver {
         guard WQWhitelist.isAllowedContainer(candidate, identifier: identifier) else { return nil }
         CCLog.info("CarPlay container identity matched (afterGrant=\(probe.grantSucceeded)): \(candidate)")
         return candidate
-    }
-
-    /// The scan supplies paths, not identifiers. A candidate may need a
-    /// scoped grant before either xattr or metadata can identify it.
-    private func scanForContainer() -> String? {
-        var found: String?
-        var candidates = 0
-        let identifiersBeforeScan = lookup.preGrantIDs + lookup.postGrantIDs
-        let remaining = max(0, lookup.deadline - ProcessInfo.processInfo.systemUptime)
-        var scanDiagnostic: NSString?
-        let inspected = CCScanApplicationContainers(remaining, { path in
-            candidates += 1
-            guard ProcessInfo.processInfo.systemUptime < self.lookup.deadline else {
-                self.lookup.timedOut = true
-                return true
-            }
-            let key = WQWhitelist.canonicalContainerPath(path) ?? path
-            if let matched = self.identifyCandidate(path, mappedIdentifier: self.lookup.mappedIDs[key]) {
-                found = matched
-                return true
-            }
-            return false
-        }, &scanDiagnostic)
-
-        if let scanDiagnostic { CCLog.info(scanDiagnostic as String) }
-        if inspected < 0 { CCLog.error("container inode scan unavailable (result \(inspected))") }
-        if ProcessInfo.processInfo.systemUptime >= lookup.deadline { lookup.timedOut = true }
-        let scanIDs = lookup.preGrantIDs + lookup.postGrantIDs - identifiersBeforeScan
-        CCLog.info("scan: \(candidates) raw candidates, \(scanIDs) identified")
-        if !lookup.samples.isEmpty {
-            CCLog.info("discovery sample ids: \(lookup.samples.joined(separator: ", "))")
-        }
-        CCLog.info("scan result: \(found ?? "none")")
-        return found
     }
 
     func findCacheFiles() throws -> [WallpaperTarget] {

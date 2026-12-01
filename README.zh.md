@@ -19,15 +19,9 @@
 
 ## 安装
 
-未签名 IPA 需要自备 Apple ID 签名。用软件源最省事，装一次之后随版本更新：
+只使用[本 Fork 的 GitHub Actions](https://github.com/chengshl/CarCanvas/actions) 对已审核提交生成的未签名 IPA，并自行使用支持 App Group 的工具签名。不要添加上游软件源，以免后续更新覆盖安全收敛版本。
 
-```
-https://linkpass888.github.io/Sideload/source.json
-```
-
-在 [AltStore](https://altstore.io/)、SideStore 或 Feather 里添加这个源，之后直接在源里安装与更新。也可以打开 [侧载入口页](https://linkpass888.github.io/Sideload/) 点按钮自动加源。源里还有 Kazumi 与 AirBeep。
-
-也可以从 [Releases](https://github.com/LinkPass888/CarCanvas/releases/latest) 手动下载 `CarCanvas-v*-unsigned.ipa`，用支持 App Group 的工具签名安装。
+**安全收敛版：**仅手动扫描；拒绝未知或冲突的容器身份；不强制重载系统界面。部分设备可能无法定位壁纸缓存。底层沙盒逃逸仍有风险，尚未完成真机验证。
 
 ## 五步上手
 
@@ -38,7 +32,7 @@ https://linkpass888.github.io/Sideload/source.json
 2. 打开 CarCanvas 的 **CarPlay** 页，点 **重试**。
 3. 点目标文件的预览选择照片。每个文件单独修改，先在本地暂存。
 4. 点 **应用**，写入待处理修改。
-5. 等待界面重载后，重新连接 CarPlay 查看壁纸。
+5. 停车时重新连接 CarPlay；如壁纸未刷新，请手动重启 iPhone 后再次连接。
 
 ## 已知限制
 

@@ -18,7 +18,7 @@ struct CarPlayBrowserView: View {
     @State private var preparedCrop: PhotoCropRequest?
     @State private var cropSelection: PhotoCropRequest?
     @State private var showRestoreAllConfirm = false
-    @State private var isRespringing = false
+    @State private var showApplied = false
     @State private var error: String?
 
     private var currentPending: [CacheEditStore.PendingEdit] { edits.pending }
@@ -97,7 +97,7 @@ struct CarPlayBrowserView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                if currentPending.isEmpty {
+                if currentPending.isEmpty || store.cacheDirectory == nil {
                     Button(L("BROWSER_RETRY")) { Task { await store.load(forceRefresh: true) } }
                         .disabled(edits.isWorking || store.isLoading || !edits.isReady || isPreparingCrop || preparedCrop != nil || cropSelection != nil)
                 } else {
@@ -117,7 +117,6 @@ struct CarPlayBrowserView: View {
                 }
             }
         }
-        .task { await store.load() }
         .refreshable { if !edits.isWorking && !isPreparingCrop { await store.load(forceRefresh: true) } }
         .photosPicker(isPresented: $showPhotoPicker, selection: $pickedItem, matching: .images)
         .onChange(of: pickedItem) { _, item in
@@ -142,7 +141,9 @@ struct CarPlayBrowserView: View {
         .confirmationDialog(L("CACHE_RESTORE_ALL_TITLE"), isPresented: $showRestoreAllConfirm) {
             Button(L("WALLPAPER_RESTORE")) { restoreAll() }
         } message: { Text(L("CACHE_RESTORE_ALL_MESSAGE")) }
-        .fullScreenCover(isPresented: $isRespringing) { NeoSpringOverlay() }
+        .alert(L("COMMON_SUCCESS"), isPresented: $showApplied) {
+            Button(L("COMMON_OK"), role: .cancel) {}
+        } message: { Text(L("GUIDE_STEP5_BODY")) }
         .alert(L("COMMON_ERROR"), isPresented: Binding(get: { error != nil || store.error != nil }, set: {
             if !$0 { error = nil; store.error = nil }
         })) {
@@ -251,7 +252,7 @@ struct CarPlayBrowserView: View {
             do {
                 try await edits.applyPending(for: Set(currentPending.map { $0.target.path }))
                 // Every successful file and its status are on disk already.
-                isRespringing = true
+                showApplied = true
             } catch { self.error = error.localizedDescription }
         }
     }

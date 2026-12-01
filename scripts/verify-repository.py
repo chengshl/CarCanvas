@@ -331,15 +331,13 @@ if check(wf.is_file() and bld.is_file(), "workflow + build script exist",
         check(needle in hay, "%s present" % token, "%s missing" % token)
     check("verify-repository.py" in wf_text,
           "verify job runs before build", "workflow missing verification step")
-    # Node 20 is deprecated on GitHub-hosted runners; pin actions that have
-    # moved past it so the workflow does not silently fall back.
-    for action, major in (("actions/checkout", "v7"),
-                          ("actions/upload-artifact", "v7"),
-                          ("actions/download-artifact", "v8")):
-        needle = action + "@" + major
-        check(needle in wf_text,
-              "%s pinned to %s (Node 20 retirement)" % (action, major),
-              "%s not pinned to %s" % (action, major))
+    for action, sha in (("actions/checkout", "3d3c42e5aac5ba805825da76410c181273ba90b1"),
+                        ("actions/upload-artifact", "cf430e030ddbb5b0abf93d22962f4752f3646cd9"),
+                        ("actions/download-artifact", "9000827ccba6bdab643e8b6fd33ac0654aef8333")):
+        check(action + "@" + sha in wf_text,
+              action + " immutable pin present", action + " missing immutable pin")
+    check("SIDELOAD_TOKEN" not in wf_text and "repository-dispatch" not in wf_text,
+          "no external release notification", "external release notification remains")
 
 
 print()
@@ -455,10 +453,20 @@ if check(wl.is_file() and wa.is_file(), "backend whitelist + access wrapper exis
     if cr.is_file():
         crt = cr.read_text(encoding="utf-8")
         enum_at = crt.find("CCContainerEnumerate(")
-        scan_at = crt.find("scanForContainer()")
-        check(enum_at >= 0 and scan_at > enum_at,
-              "container enumeration is tried before the inode fallback",
-              "inode fallback runs before enumeration")
+        check(enum_at >= 0 and "scanForContainer()" not in crt and "CCScanApplicationContainers(" not in crt,
+              "identity-only discovery; no inode fallback",
+              "speculative inode fallback remains")
+        check("guard mappedIdentifier == WQWhitelist.carPlayWallpaperBundleID else" in crt and
+              "guard mappedIdentifier == WQWhitelist.carPlayWallpaperBundleID else" in wa_text,
+              "both discovery layers reject unknown identities", "missing exact target gate")
+        check("retainedHandle" not in wa_text and "retainContainerHandle" not in wa_text,
+              "no process-lifetime retained grant", "retained grant remains")
+        app = (ROOT / "CarCanvas" / "App" / "CarCanvasApp.swift").read_text(encoding="utf-8")
+        browser = (ROOT / "CarCanvas" / "Features" / "Browser" / "CarPlayBrowserView.swift").read_text(encoding="utf-8")
+        check("startupScan" not in app and ".task { await store.load() }" not in browser,
+              "no automatic discovery on launch", "automatic discovery remains")
+        check("NeoSpringOverlay" not in browser and not (ROOT / "CarCanvas" / "Features" / "Backend" / "NeoSpringView.swift").exists(),
+              "no forced SpringBoard restart payload", "forced restart payload remains")
         check("CCContainerEnumerate" in qm,
               "enumeration implemented (the bundle-id query alone returns nothing)",
               "enumeration missing; the single-result query needs an identity we lack")
