@@ -2,7 +2,7 @@ name: Build unsigned IPA
 
 on:
   push:
-    branches: [main]
+    branches: [main, security/harden-carcanvas-20261201]
     tags: ['v*']
     # Note: GitHub Actions ignores paths-ignore for tag pushes, so v* tags
     # always build and release even when the tagged commit only updated docs.
@@ -32,6 +32,8 @@ permissions:
 jobs:
   verify:
     name: Verify repository (fast, Linux)
+    # This same-repository security branch builds on push, using its exact SHA.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || github.head_ref != 'security/harden-carcanvas-20261201'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -57,7 +59,9 @@ jobs:
           xcrun --sdk iphoneos --show-sdk-version
 
       - name: Install xcodegen
-        run: brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
 
       - name: Generate Xcode project
         run: xcodegen generate --spec project.yml
