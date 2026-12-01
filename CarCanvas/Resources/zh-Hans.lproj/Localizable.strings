@@ -36,7 +36,7 @@
 "BROWSER_REPLACE" = "替换";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ 已替换。";
 "BROWSER_REPLACE_DONE_TITLE" = "文件已替换";
-"BROWSER_RETRY" = "重试";
+"BROWSER_RETRY" = "扫描／重试";
 "BROWSER_SEARCH" = "搜索应用或 Bundle ID";
 "BROWSER_SEARCHING" = "正在搜索…";
 "BROWSER_SEARCH_APPS_EMPTY" = "请尝试其他应用名称或 Bundle ID，例如 com.apple.CarPlayWallpaper。";
@@ -56,11 +56,11 @@
 "COMMON_OK" = "OK";
 "COMMON_PLEASE_WAIT" = "请稍候…";
 "GUIDE_DONE" = "知道了";
-"GUIDE_FOOTER" = "注销可能关闭其他应用，请先保存工作。效果请在 CarPlay 屏幕确认。";
+"GUIDE_FOOTER" = "此分支不会强制重载系统界面。手动重启前请保存工作，并在 CarPlay 屏幕确认效果。";
 "GUIDE_HEADER" = "CarPlay / 设置";
 "GUIDE_STEP1_BODY" = "在 CarPlay 设置 → 壁纸中选择图案壁纸，生成缓存。系统最多只缓存 6 个壁纸。";
 "GUIDE_STEP1_TITLE" = "1. 准备缓存";
-"GUIDE_STEP2_BODY" = "打开 CarCanvas 的 CarPlay 页，点“重试”。";
+"GUIDE_STEP2_BODY" = "打开 CarPlay 页，点“扫描／重试”。无法确认目标容器身份时，不会申请访问权限。";
 "GUIDE_STEP2_TITLE" = "2. 回到 CarCanvas 重试";
 "GUIDE_STEP3_BODY" = "点目标文件的预览选择照片。每个文件单独修改，先在本地暂存。";
 "GUIDE_STEP3_TITLE" = "3. 选择照片";
@@ -131,7 +131,7 @@
 "HISTORY_BACKUP_FAILED" = "以下缓存的原件无法保存或校验：%@。已禁止对这些文件应用壁纸，请查看会话日志。";
 "HISTORY_BACKUP_ROLLBACK_FAILED" = "%@ 回滚也失败了，请查看会话日志。";
 "GUIDE_STEP5_TITLE" = "5. 重新连接 CarPlay";
-"GUIDE_STEP5_BODY" = "等待界面重载后，重新连接 CarPlay 查看壁纸。";
+"GUIDE_STEP5_BODY" = "请在停车时重新连接 CarPlay。如果壁纸没有刷新，请手动重启 iPhone 后再次连接。";
 "BROWSER_BACKUPS" = "备份";
 "BROWSER_PREVIEW_FAILED" = "预览不可用";
 "SETTINGS_CACHE_CLEAR_FOOTER" = "清除壁纸缓存来强制恢复默认壁纸";

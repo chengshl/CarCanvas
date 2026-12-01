@@ -36,7 +36,7 @@
 "BROWSER_REPLACE" = "Replace";
 "BROWSER_REPLACE_DONE_MESSAGE" = "%@ was replaced.";
 "BROWSER_REPLACE_DONE_TITLE" = "File Replaced";
-"BROWSER_RETRY" = "Retry";
+"BROWSER_RETRY" = "Scan / Retry";
 "BROWSER_SEARCH" = "Search apps or bundle ID";
 "BROWSER_SEARCHING" = "Searching…";
 "BROWSER_SEARCH_APPS_EMPTY" = "Try a different app name or bundle identifier, such as com.apple.CarPlayWallpaper.";
@@ -56,11 +56,11 @@
 "COMMON_OK" = "OK";
 "COMMON_PLEASE_WAIT" = "Please wait…";
 "GUIDE_DONE" = "Got It";
-"GUIDE_FOOTER" = "Reloading may close other apps. Save your work first and check the result on the CarPlay screen.";
+"GUIDE_FOOTER" = "This fork does not force an interface restart. Save your work before restarting and verify the result on the CarPlay screen.";
 "GUIDE_HEADER" = "CarPlay / Settings";
 "GUIDE_STEP1_BODY" = "Select a patterned wallpaper in CarPlay Settings → Wallpaper to generate the cache. The system caches at most six wallpapers.";
 "GUIDE_STEP1_TITLE" = "1. Prepare the cache";
-"GUIDE_STEP2_BODY" = "Open CarCanvas’s CarPlay tab and tap Retry.";
+"GUIDE_STEP2_BODY" = "Open the CarPlay tab and tap Scan / Retry. If the target identity cannot be verified, no access is requested.";
 "GUIDE_STEP2_TITLE" = "2. Retry in CarCanvas";
 "GUIDE_STEP3_BODY" = "Tap the target file’s preview and choose a photo. Each file is edited independently; changes are staged locally.";
 "GUIDE_STEP3_TITLE" = "3. Pick a photo";
@@ -131,7 +131,7 @@
 "HISTORY_BACKUP_FAILED" = "Original backup could not be saved or verified for: %@. Apply is blocked for these cache files. See the session log.";
 "HISTORY_BACKUP_ROLLBACK_FAILED" = "%@ Rollback also failed. See the session log.";
 "GUIDE_STEP5_TITLE" = "5. Reconnect CarPlay";
-"GUIDE_STEP5_BODY" = "After the interface reload, reconnect CarPlay to view the wallpaper.";
+"GUIDE_STEP5_BODY" = "While parked, reconnect CarPlay. If the wallpaper does not refresh, restart the iPhone manually and reconnect.";
 "BROWSER_BACKUPS" = "Backups";
 "BROWSER_PREVIEW_FAILED" = "Preview unavailable";
 "SETTINGS_CACHE_CLEAR_FOOTER" = "Clear the wallpaper cache to force restoration of default wallpapers.";

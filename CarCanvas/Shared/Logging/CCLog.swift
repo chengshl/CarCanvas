@@ -42,12 +42,12 @@ enum CCLog {
     }
 
     static func info(_ message: String) {
-        logger.info("\(message, privacy: .public)")
+        logger.info("\(redact(message), privacy: .private)")
         append(message, level: "INFO")
     }
 
     static func error(_ message: String) {
-        logger.error("\(message, privacy: .public)")
+        logger.error("\(redact(message), privacy: .private)")
         append(message, level: "ERROR")
     }
 
@@ -74,9 +74,15 @@ enum CCLog {
         appendLocked("\(formatter.string(from: Date())) [\(level)] \(message)")
     }
 
+    private static func redact(_ message: String) -> String {
+        message
+            .replacingOccurrences(of: #"(?i)(?:/private)?/var/[^\s,;]+"#, with: "[path redacted]", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b"#, with: "[UUID redacted]", options: .regularExpression)
+    }
+
     /// Caller must hold `lock`.
     private static func appendLocked(_ line: String) {
         if lines.count >= maxLines { lines.removeFirst(lines.count - maxLines + 1) }
-        lines.append(line)
+        lines.append(redact(line))
     }
 }

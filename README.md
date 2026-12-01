@@ -19,15 +19,9 @@ Replace CarPlay wallpapers with your own photos, with original-cache backup and 
 
 ## Install
 
-The unsigned IPA needs to be signed with your own Apple ID. A source is the easiest route — install once, then update from the same place:
+Use only the unsigned IPA produced by [this fork's GitHub Actions](https://github.com/chengshl/CarCanvas/actions) for a reviewed commit. Do not add the upstream sideload source: an update from it may replace the hardened build. Sign the artifact yourself with a tool that preserves App Groups.
 
-```
-https://linkpass888.github.io/Sideload/source.json
-```
-
-Add that source in [AltStore](https://altstore.io/), SideStore or Feather, then install and update CarCanvas from it. You can also open the [sideload page](https://linkpass888.github.io/Sideload/) and tap the button to add the source automatically. The source also carries Kazumi and AirBeep.
-
-Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://github.com/LinkPass888/CarCanvas/releases/latest) and sign it with a tool that preserves App Groups.
+**Hardened variant:** explicit scan only; unknown/conflicting container identities are rejected; no forced interface restart. Some devices may no longer resolve the wallpaper cache. The underlying unsupported sandbox escape still carries risk; no real-device validation has been completed.
 
 ## Quick start
 
@@ -38,7 +32,7 @@ Alternatively, download `CarCanvas-v*-unsigned.ipa` from [Releases](https://gith
 2. Open CarCanvas's **CarPlay** tab and tap **Retry**.
 3. Tap the target file's preview and choose a photo. Each file is edited independently; changes are staged locally.
 4. Tap **Apply** to write the pending changes.
-5. After the interface reload, reconnect CarPlay to view the wallpaper.
+5. While parked, reconnect CarPlay; if the wallpaper does not refresh, restart the iPhone manually and reconnect.
 
 ## Known limitations
 
